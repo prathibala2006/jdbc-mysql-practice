@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Scanner;
 
 public class RetrieveEmployee {
 
@@ -62,7 +63,36 @@ public class RetrieveEmployee {
             }
         }
     }
+
+    public void searchByDepartment(Connection connection , String department)
+        throws  SQLException {
+        if(connection == null || department == null)
+            throw new IllegalArgumentException("Invalid Argument: ");
+
+        String query = String.format("select * from employee where department = '%s'",department);
+        try(
+                Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery(query);
+                ){
+
+            boolean found = false;
+            while (resultSet.next()){
+
+                found = true;
+
+                System.out.println(resultSet.getInt("emp_id"));
+                System.out.println(resultSet.getString("emp_name"));
+                System.out.println(resultSet.getString("department"));
+                System.out.println(resultSet.getDouble("salary"));
+                System.out.println(resultSet.getDate("joining_date"));
+                System.out.println();
+            }
+            if(!found)
+                System.out.println("No result found for Department :" + department);
+        }
+    }
 }
+
 
 class TestRetrieveEmployee {
     static void main(String[] args) {
@@ -85,6 +115,25 @@ class TestSearchById{
             employee.searchById(connection,1);
 
         }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+}
+
+class TestSearchByDepartment{
+    static void main(String[] args)
+    throws SQLException{
+
+        try(    Scanner scanner = new Scanner(System.in);
+                Connection connection = DbConnection.getConnection();
+                ){
+
+            System.out.println("Enter the Department For Search :");
+            String department = scanner.next();
+            RetrieveEmployee employee = new RetrieveEmployee();
+            employee.searchByDepartment(connection,department);
+
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
