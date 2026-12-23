@@ -1,4 +1,5 @@
-import com.example.DbConnection;
+package com.example;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -30,7 +31,7 @@ class DynamicInput {
 
 }
 
-class Test {
+class Test1 {
     static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in);
              Connection connection = DbConnection.getConnection()
