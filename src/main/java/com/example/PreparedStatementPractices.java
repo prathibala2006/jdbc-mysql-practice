@@ -126,6 +126,40 @@ public class PreparedStatementPractices {
         }
 
     }
+
+    public int updateEmployeeSalary(Connection connection, int emp_ID, double newSalary
+    )throws  SQLException{
+        if(connection == null || emp_ID<= 0 || newSalary <=0)
+            throw  new IllegalArgumentException("Invalid Argument :");
+
+        String query =
+                "update employee " +
+                        "Set salary = ? " +
+                        "where emp_id = ?";
+
+
+        try(PreparedStatement statement = connection.prepareStatement(query)){
+            statement.setInt(1,emp_ID);
+            statement.setDouble(2,newSalary);
+            return statement.executeUpdate();
+        }
+
+    }
+
+    public int deleteEmployeeById(Connection connection ,int emp_id)
+        throws SQLException {
+        if(connection == null || emp_id <=0)
+            throw new IllegalArgumentException("Invalid Argument :");
+
+        String query =
+                "Delete from employee " +
+                        "where emp_id = ?";
+
+        try(PreparedStatement statement = connection.prepareStatement(query)){
+            statement.setInt(1,emp_id);
+           return statement.executeUpdate();
+        }
+    }
 }
 
 
@@ -206,6 +240,49 @@ public class PreparedStatementPractices {
         }
     }
 
+    class TestUpdateEmployeeSalary{
+
+        static void main(String[] args) throws  SQLException {
+            try(Scanner scanner = new Scanner(System.in)){
+                int id = scanner.nextInt();
+                double newSalary = scanner.nextDouble();
+
+                try(Connection connection = DbConnection.getConnection()){
+                    PreparedStatementPractices practices = new
+                            PreparedStatementPractices();
+                  int row =  practices.updateEmployeeSalary(connection,id,newSalary);
+
+                  if(row == 0){
+                      System.out.println("Amount is not Update For Id :" +id);
+                  }
+                  else {
+                      System.out.println("Amount is update for ID : + " + id);
+                  }
+                }
+            }
+        }
+    }
+
+    class TestDeleteEmployeeByID{
+        static void main(String[] args)
+                throws SQLException
+        {
+            try(Scanner scanner = new Scanner(System.in)){
+                int id = scanner.nextInt();
+                try(Connection connection=  DbConnection.getConnection()){
+                    PreparedStatementPractices practices = new
+                            PreparedStatementPractices();
+                   int row =  practices.deleteEmployeeById(connection,id);
+
+                   if(row == 0)
+                       System.out.println("No Employee Found for id  : "+id);
+                   else
+                       System.out.println("Employee is Deleted Id : " + id );
+                }
+            }
+        }
+
+    }
 
 
 
